@@ -21,7 +21,7 @@ enum Language {
 
   static Language fromPlatform({Language? forceLanguage}) {
     String languageCode = Platform.localeName.substring(0, 2);
-    return fromCode(languageCode, forceLanguage: forceLanguage);
+    return fromCode(languageCode, forceLanguage: forceLanguage) ?? Language.en;
   }
 
   static Language? getWebPathLanguage(
@@ -31,16 +31,21 @@ enum Language {
     if (kIsWeb) {
       // urlpath ./en/ ./ru/ ...
       if (urlPathName != '/' || withRoot) {
-        return fromCode(urlPathName?.replaceAll('/', ''));
+        final languageCode = urlPathName?.replaceAll('/', '');
+        return fromCode(languageCode);
       }
     }
     return null;
   }
 
-  static Language fromCode(String? languageCode, {Language? forceLanguage}) {
+  static Language? fromCode(String? languageCode, {Language? forceLanguage}) {
     if (forceLanguage != null) return forceLanguage;
-    languageCode ??= initLanguage.name;
-    return Language.values.byName(languageCode);
+    return Language.tryParse(languageCode);
+  }
+
+  static Language? tryParse(String? name) {
+    if (name == null || name.isEmpty) return null;
+    return Language.values.asNameMap()[name];
   }
 
   static T componentByLanguage<T>({
@@ -68,6 +73,8 @@ enum Language {
   }
 
   String get localeId => locale.toLanguageTag();
+
+  String get code => locale.languageCode;
 
   Locale get locale {
     switch (this) {
